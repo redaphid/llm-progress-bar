@@ -1,0 +1,15 @@
+{
+  "name": "neural-carousel",
+  "version": "0.1.0",
+  "description": "A vibrant testing ground for Ollama prompts",
+  "type": "module",
+  "packageManager": "pnpm@10.0.0",
+  "scripts": {
+    "preinstall": "npx only-allow pnpm"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
