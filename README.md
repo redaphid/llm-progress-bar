@@ -17,9 +17,9 @@ src/
 
 Each prompt folder contains:
 - `prompt.ts` - Function that generates the prompt
-- `index.ts` - Executable that calls Ollama
+- `index.ts` - Executable CLI + exportable function
 
-### Usage
+### CLI Usage
 
 ```bash
 # Animate text
@@ -31,6 +31,24 @@ npx tsx src/personality/index.ts
 
 # System prompt with context
 npx tsx src/system/index.ts "<botId>" "<userId>" "<channel>"
+```
+
+### Programmatic Usage
+
+```typescript
+import { animate } from './src/animate/index.ts';
+import { generateSystemPrompt } from './src/system/index.ts';
+import { generateFullPersonality } from './src/personality/index.ts';
+
+// Generate animated text
+const result = await animate("Deploy successful!", "granite4:micro-h");
+
+// Generate system prompt with context
+const sysPrompt = await generateSystemPrompt({
+  botUserId: "U123",
+  user: "U456",
+  channel: "#general"
+});
 ```
 
 ## Slack Block Rendering
@@ -45,20 +63,29 @@ The `render` script takes Slack blocks (JSON or plain text) and generates PNG sc
 - ✅ **Proper button styling**: primary (green), danger (red)
 - ✅ **Auto-parses input**: JSON blocks or plain text
 
-### Usage
+### CLI Usage
 
 ```bash
-# Plain text (auto-wrapped in section block)
+# To file with timestamp
 npx tsx src/render/index.ts <prompt-name> "Hello *world*!"
-
-# Slack blocks array
 npx tsx src/render/index.ts <prompt-name> '[{"type":"section","text":{"type":"mrkdwn","text":"Hello"}}]'
 
-# Full message object
-npx tsx src/render/index.ts <prompt-name> '{"blocks":[...]}'
+# To stdout (for piping)
+npx tsx src/render/cli.ts "Hello *world*!" > output.png
+npx tsx src/render/cli.ts "$(cat blocks.json)" > output.png
+```
 
-# From file (recommended for complex blocks)
-npx tsx src/render/index.ts demo "$(cat blocks.json)"
+### Programmatic Usage
+
+```typescript
+import { renderSlackBlocks } from './src/render/index.ts';
+
+// Render to buffer
+const buffer = await renderSlackBlocks("Hello *world*!");
+const buffer2 = await renderSlackBlocks({ blocks: [...] });
+
+// Render to file
+await renderSlackBlocks("Hello *world*!", { outputPath: './output.png' });
 ```
 
 ### Examples

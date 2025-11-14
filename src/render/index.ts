@@ -6,8 +6,6 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { Message } from 'slack-blocks-to-jsx';
 
-const isExecutable = import.meta.url === `file://${process.argv[1]}`;
-
 interface SlackBlock {
   type: string;
   text?: any;
@@ -17,6 +15,11 @@ interface SlackBlock {
 
 interface SlackMessage {
   blocks: SlackBlock[];
+}
+
+export interface RenderOptions {
+  /** Output path for screenshot. If not provided, returns buffer */
+  outputPath?: string;
 }
 
 function parseInput(input: string): SlackMessage {
@@ -97,30 +100,18 @@ async function createPreviewHTML(message: SlackMessage): Promise<string> {
   `;
 }
 
-async function main() {
-  const promptName = process.argv[2];
-  const input = process.argv[3];
+/**
+ * Render Slack blocks to PNG screenshot
+ * @param input - Slack blocks (object/array/string) or plain text
+ * @param options - Render options including optional output path
+ * @returns Buffer if no outputPath, otherwise void
+ */
+export async function renderSlackBlocks(
+  input: any,
+  options: RenderOptions = {}
+): Promise<Buffer | void> {
+  const message = typeof input === 'string' ? parseInput(input) : parseInput(JSON.stringify(input));
 
-  if (!promptName || !input) {
-    console.error('Usage: tsx render/index.ts <prompt-name> "<blocks-json-or-text>"');
-    console.error('');
-    console.error('Examples:');
-    console.error('  tsx render/index.ts test "Hello *world*!"');
-    console.error('  tsx render/index.ts test \'{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"Hello"}}]}\'');
-    process.exit(1);
-  }
-
-  const message = parseInput(input);
-
-  // Create output path
-  const now = new Date();
-  const datetime = now.toISOString().replace(/[:.]/g, '-').slice(0, -5);
-  const outputDir = path.join(process.cwd(), 'screenshots', promptName);
-  const outputPath = path.join(outputDir, `${datetime}.png`);
-
-  await fs.mkdir(outputDir, { recursive: true });
-
-  // Launch browser
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
 
@@ -134,25 +125,51 @@ async function main() {
     // Take screenshot of the message component
     const messageElement = await page.locator('.sbk-message').first();
 
+    let screenshot: Buffer;
     if ((await messageElement.count()) === 0) {
       // Fallback to body if message element not found
-      await page.screenshot({
-        path: outputPath,
-        type: 'png',
-      });
+      screenshot = await page.screenshot({ type: 'png' });
     } else {
-      await messageElement.screenshot({
-        path: outputPath,
-        type: 'png',
-      });
+      screenshot = await messageElement.screenshot({ type: 'png' });
     }
 
-    console.log(`Screenshot saved: ${outputPath}`);
+    if (options.outputPath) {
+      const outputDir = path.dirname(options.outputPath);
+      await fs.mkdir(outputDir, { recursive: true });
+      await fs.writeFile(options.outputPath, screenshot);
+      return;
+    }
+
+    return screenshot;
   } finally {
     await browser.close();
   }
 }
 
+async function main() {
+  const promptName = process.argv[2];
+  const input = process.argv[3];
+
+  if (!promptName || !input) {
+    console.error('Usage: tsx render/index.ts <prompt-name> "<blocks-json-or-text>"');
+    console.error('');
+    console.error('Examples:');
+    console.error('  tsx render/index.ts test "Hello *world*!"');
+    console.error('  tsx render/index.ts test \'{"blocks":[{"type":"section","text":{"type":"mrkdwn","text":"Hello"}}]}\'');
+    process.exit(1);
+  }
+
+  // Create output path
+  const now = new Date();
+  const datetime = now.toISOString().replace(/[:.]/g, '-').slice(0, -5);
+  const outputDir = path.join(process.cwd(), 'screenshots', promptName);
+  const outputPath = path.join(outputDir, `${datetime}.png`);
+
+  await renderSlackBlocks(input, { outputPath });
+  console.log(`Screenshot saved: ${outputPath}`);
+}
+
+const isExecutable = import.meta.url === `file://${process.argv[1]}`;
 if (isExecutable) {
   main().catch(console.error);
 }

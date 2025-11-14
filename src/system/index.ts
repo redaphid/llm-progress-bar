@@ -1,7 +1,30 @@
 #!/usr/bin/env npx -y tsx
-import { prompt } from './prompt.ts';
+import { prompt, type SystemPromptParams } from './prompt.ts';
 
-const isExecutable = import.meta.url === `file://${process.argv[1]}`;
+/**
+ * Generate comprehensive system prompt with context
+ * @param params - Context parameters (botUserId, user, channel, threadTs)
+ * @param model - Ollama model to use (default: granite4:micro-h)
+ * @returns System prompt with context
+ */
+export async function generateSystemPrompt(
+  params?: SystemPromptParams,
+  model = 'granite4:micro-h'
+): Promise<string> {
+  const promptText = prompt(params);
+
+  const response = await fetch('http://localhost:11434/api/generate', {
+    method: 'POST',
+    body: JSON.stringify({
+      model,
+      prompt: promptText,
+      stream: false,
+    }),
+  });
+
+  const data = await response.json();
+  return data.response;
+}
 
 async function main() {
   // Optional: parse command line args for context
@@ -11,26 +34,16 @@ async function main() {
   const channel = process.argv[4] || '#general';
   const threadTs = process.argv[5];
 
-  const promptText = prompt({
+  const result = await generateSystemPrompt({
     botUserId,
     user: userId,
     channel,
     threadTs,
   });
-
-  const response = await fetch('http://localhost:11434/api/generate', {
-    method: 'POST',
-    body: JSON.stringify({
-      model: 'granite4:micro-h',
-      prompt: promptText,
-      stream: false,
-    }),
-  });
-
-  const data = await response.json();
-  console.log(data.response);
+  console.log(result);
 }
 
+const isExecutable = import.meta.url === `file://${process.argv[1]}`;
 if (isExecutable) {
   main().catch(console.error);
 }
