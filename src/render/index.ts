@@ -2,6 +2,9 @@
 import { chromium } from 'playwright';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { Message } from 'slack-blocks-to-jsx';
 
 const isExecutable = import.meta.url === `file://${process.argv[1]}`;
 
@@ -53,197 +56,42 @@ function parseInput(input: string): SlackMessage {
   };
 }
 
-function renderText(text: any): string {
-  if (!text) return '';
+async function createPreviewHTML(message: SlackMessage): Promise<string> {
+  // Read the CSS from slack-blocks-to-jsx
+  const cssPath = path.join(
+    process.cwd(),
+    'node_modules',
+    'slack-blocks-to-jsx',
+    'dist',
+    'style.css'
+  );
+  const slackCSS = await fs.readFile(cssPath, 'utf-8');
 
-  const content = text.text || text;
-
-  if (text.type === 'mrkdwn') {
-    return content
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g, '<strong>$1</strong>')
-      .replace(/_(.+?)_/g, '<em>$1</em>')
-      .replace(/~(.+?)~/g, '<del>$1</del>')
-      .replace(/`(.+?)`/g, '<code>$1</code>')
-      .replace(/\n/g, '<br>');
-  }
-
-  return content.replace(/\n/g, '<br>');
-}
-
-function createPreviewHTML(message: SlackMessage): string {
-  const blocksHTML = message.blocks
-    .map((block) => {
-      if (block.type === 'section') {
-        const text = block.text ? renderText(block.text) : '';
-        const fields = block.fields
-          ? `<div class="fields">${block.fields
-              .map((f: any) => `<div class="field">${renderText(f)}</div>`)
-              .join('')}</div>`
-          : '';
-        return `<div class="block section">${text}${fields}</div>`;
-      } else if (block.type === 'divider') {
-        return `<div class="block divider"><hr></div>`;
-      } else if (block.type === 'header') {
-        return `<div class="block header"><h2>${renderText(block.text)}</h2></div>`;
-      } else if (block.type === 'context') {
-        const elements = block.elements
-          .map((el: any) => {
-            if (el.type === 'mrkdwn' || el.type === 'plain_text') {
-              return `<span class="context-text">${renderText(el)}</span>`;
-            }
-            if (el.type === 'image') {
-              return `<img src="${el.image_url}" alt="${el.alt_text}" class="context-image">`;
-            }
-            return '';
-          })
-          .join(' ');
-        return `<div class="block context">${elements}</div>`;
-      } else if (block.type === 'actions') {
-        const buttons = block.elements
-          .map(
-            (btn: any) =>
-              `<button class="slack-button ${btn.style || ''}">${
-                btn.text.text || btn.text
-              }</button>`
-          )
-          .join('');
-        return `<div class="block actions">${buttons}</div>`;
-      }
-      return `<div class="block unknown">${JSON.stringify(block)}</div>`;
+  // Render the Message component to HTML string (without logo to avoid empty src warning)
+  const messageHTML = renderToString(
+    React.createElement(Message, {
+      blocks: message.blocks,
+      name: 'Bot',
+      logo: 'https://via.placeholder.com/40/1a1d21/fff?text=B',
+      time: new Date(),
     })
-    .join('');
+  );
 
   return `
     <!DOCTYPE html>
     <html>
     <head>
       <style>
+        ${slackCSS}
         body {
-          font-family: Slack-Lato, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif;
           margin: 0;
           padding: 20px;
-          background: #1a1d21;
-        }
-        .slack-message-container {
-          max-width: 600px;
-          background: #1a1d21;
-          border-radius: 8px;
-          padding: 12px 20px;
-          color: #d1d2d3;
-        }
-        .block {
-          margin-bottom: 8px;
-        }
-        .section {
-          font-size: 15px;
-          line-height: 1.46668;
-          word-wrap: break-word;
-        }
-        .fields {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-          margin-top: 8px;
-        }
-        .field {
-          font-size: 15px;
-          line-height: 1.46668;
-        }
-        .header h2 {
-          font-size: 18px;
-          font-weight: 900;
-          margin: 0;
-          line-height: 1.33334;
-        }
-        .divider hr {
-          border: 0;
-          border-top: 1px solid #4a4d50;
-          margin: 12px 0;
-        }
-        .context {
-          font-size: 12px;
-          color: #ababad;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-        .context-image {
-          width: 16px;
-          height: 16px;
-          border-radius: 3px;
-        }
-        .actions {
-          display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-          margin-top: 8px;
-        }
-        .slack-button {
-          padding: 0 12px;
-          height: 36px;
-          border: 1px solid #4a4d50;
-          border-radius: 4px;
-          background: transparent;
-          color: #d1d2d3;
-          cursor: pointer;
-          font-size: 15px;
-          font-weight: 700;
-          transition: all 80ms linear;
-        }
-        .slack-button:hover {
-          background: #4a4d50;
-          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-        }
-        .slack-button.primary {
-          background: #007a5a;
-          color: white;
-          border-color: #007a5a;
-        }
-        .slack-button.primary:hover {
-          background: #148567;
-        }
-        .slack-button.danger {
-          background: #e01e5a;
-          color: white;
-          border-color: #e01e5a;
-        }
-        .slack-button.danger:hover {
-          background: #c91d4f;
-        }
-        code {
-          background: #27292d;
-          border: 1px solid #4a4d50;
-          border-radius: 3px;
-          padding: 2px 4px;
-          font-size: 12px;
-          font-family: Monaco, Menlo, Consolas, 'Courier New', monospace;
-        }
-        strong {
-          font-weight: 700;
-        }
-        em {
-          font-style: italic;
-        }
-        del {
-          text-decoration: line-through;
-        }
-        .unknown {
-          background: #27292d;
-          border: 1px solid #4a4d50;
-          border-radius: 4px;
-          padding: 8px;
-          font-size: 12px;
-          font-family: monospace;
-          color: #ff6b6b;
+          background: #f8f8f8;
         }
       </style>
     </head>
     <body>
-      <div class="slack-message-container">
-        ${blocksHTML}
-      </div>
+      ${messageHTML}
     </body>
     </html>
   `;
@@ -274,20 +122,30 @@ async function main() {
 
   // Launch browser
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({
-    viewport: { width: 640, height: 800 },
-  });
+  const page = await browser.newPage();
 
   try {
-    const html = createPreviewHTML(message);
+    const html = await createPreviewHTML(message);
     await page.setContent(html, { waitUntil: 'networkidle' });
 
-    // Take screenshot
-    const container = await page.locator('.slack-message-container');
-    await container.screenshot({
-      path: outputPath,
-      type: 'png',
-    });
+    // Wait a moment for fonts/styling to load
+    await page.waitForTimeout(1000);
+
+    // Take screenshot of the message component
+    const messageElement = await page.locator('.sbk-message').first();
+
+    if ((await messageElement.count()) === 0) {
+      // Fallback to body if message element not found
+      await page.screenshot({
+        path: outputPath,
+        type: 'png',
+      });
+    } else {
+      await messageElement.screenshot({
+        path: outputPath,
+        type: 'png',
+      });
+    }
 
     console.log(`Screenshot saved: ${outputPath}`);
   } finally {

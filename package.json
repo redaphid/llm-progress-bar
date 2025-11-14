@@ -9,8 +9,15 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "@types/react": "^19.2.4",
+    "@types/react-dom": "^19.2.3",
     "playwright": "^1.56.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "slack-blocks-to-jsx": "^0.7.9"
   }
 }

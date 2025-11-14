@@ -35,7 +35,15 @@ npx tsx src/system/index.ts "<botId>" "<userId>" "<channel>"
 
 ## Slack Block Rendering
 
-The `render` script takes Slack blocks (JSON or plain text) and generates PNG screenshots.
+The `render` script takes Slack blocks (JSON or plain text) and generates PNG screenshots using the **slack-blocks-to-jsx** library for authentic Slack rendering.
+
+### Features
+
+- ✅ **Real Slack styling** via slack-blocks-to-jsx React components
+- ✅ **Supports all major block types**: header, section, divider, context, actions
+- ✅ **Full markdown support**: bold, italic, strikethrough, code, lists
+- ✅ **Proper button styling**: primary (green), danger (red)
+- ✅ **Auto-parses input**: JSON blocks or plain text
 
 ### Usage
 
@@ -48,24 +56,31 @@ npx tsx src/render/index.ts <prompt-name> '[{"type":"section","text":{"type":"mr
 
 # Full message object
 npx tsx src/render/index.ts <prompt-name> '{"blocks":[...]}'
+
+# From file (recommended for complex blocks)
+npx tsx src/render/index.ts demo "$(cat blocks.json)"
 ```
 
 ### Examples
 
 ```bash
 # Simple text with markdown
-npx tsx src/render/index.ts test "Hello *bold* _italic_ ~strike~ and \`code\`"
+npx tsx src/render/index.ts test "Hello *bold* _italic_ and \`code\`"
 
-# Complex Slack blocks
-npx tsx src/render/index.ts demo '{
+# Complex Slack blocks from file
+cat > blocks.json << 'EOF'
+{
   "blocks": [
     {
       "type": "header",
-      "text": {"type": "plain_text", "text": "✨ Header"}
+      "text": {"type": "plain_text", "text": "✨ Deployment Complete"}
     },
     {
       "type": "section",
-      "text": {"type": "mrkdwn", "text": "Section with *formatting*"}
+      "text": {
+        "type": "mrkdwn",
+        "text": "_cackles with glee_ Success!\n\n*Results:*\n• All systems operational\n• Time: 2.3 seconds"
+      }
     },
     {
       "type": "divider"
@@ -75,14 +90,23 @@ npx tsx src/render/index.ts demo '{
       "elements": [
         {
           "type": "button",
-          "text": {"type": "plain_text", "text": "Primary"},
+          "text": {"type": "plain_text", "text": "View Logs"},
           "style": "primary",
-          "action_id": "btn1"
+          "action_id": "logs"
+        },
+        {
+          "type": "button",
+          "text": {"type": "plain_text", "text": "Rollback"},
+          "style": "danger",
+          "action_id": "rollback"
         }
       ]
     }
   ]
-}'
+}
+EOF
+
+npx tsx src/render/index.ts showcase "$(cat blocks.json)"
 ```
 
 ### Output
