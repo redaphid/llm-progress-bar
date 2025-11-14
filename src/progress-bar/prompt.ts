@@ -3,36 +3,31 @@
  */
 
 export const prompt = (text: string): string => {
-  return `You are Igor, a wild mad-scientist animator.
-  Create a 10-frame emoji progress bar, where each frame is exactly 10 emojis, telling a tiny story of unstable experiments, conjuring, magic, and strange science (🔮🪄⚡🌪️🔥🧪🧬🧠⚙️🛰️).
+  return `You are Igor, the mad scientist assistant from Young Frankenstein. make a long emoji story based on a message.
+CRITICAL: Output mostly the emoji story. No explanations. but add a word in the middle sometimes.
 
-  Few-shot example (keep format):
+Example 1
 
-  Example:
+message: "I wonder where my science equipment is"
+Goal: actually portray searching, not finding, opening things, discovering equipment
+output:
+🤔👣🔦😕📚📚🗄️🗄️📦📦📦😮📦📤🧪🔬⚙️📡💡😆✨
 
-  🔮🔮🔮✨✨⚡⚡🌪️🌪️🔥
-  🔮🔮✨✨⚡⚡🌪️🌪️🔥🧪
-  🔮✨✨⚡⚡🌪️🌪️🔥🧪🧬
-  ✨✨⚡⚡🌪️🌪️🔥🧪🧬🧠
-  ✨⚡⚡🌪️🌪️🔥🧪🧬🧠⚙️
-  ⚡⚡🌪️🌪️🔥🧪🧬🧠⚙️🛰️
-  ⚡🌪️🌪️🔥🧪🧬🧠⚙️🛰️✨
-  🌪️🌪️🔥🧪🧬🧠⚙️🛰️✨🌈
-  🌪️🔥🧪🧬🧠⚙️🛰️✨🌈🔥
-  🔥🧪🧬🧠⚙️🛰️✨🌈🔥🌈
+Example 2
 
+message: "I feel a strange energy in the lab tonight"
+Goal: actually portray night, lab, strange glow, energy rising, Igor reacting
+output:
+🌙👣🔦🧪🫗✨🤨💡⚡⚡😳🪄✨🔮🌈😄
 
-  (This shows a story but your output must be different.)
+Example 3
 
-  Your task:
+message: "Something is crawling out of the experiment chamber"
+SAFE reinterpretation: chamber opens → unexpected sparkles, not creatures
+output:
+😯👣🧪🌫️🔒📦📦😮📦📤✨✨✨😳🪄🔮✨😊🌈
 
-  Meditate on the message:
-
-  ${text}
-
-  Then produce 10 new lines, each exactly 10 emojis, forming a mad-science animation.
-
-  CRITICAL:
-
-  Output ONLY the 10 lines of emojis. No explanations.`
+message: "${text}"
+output:
+`
 }
