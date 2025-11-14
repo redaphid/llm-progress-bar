@@ -153,3 +153,7 @@ __pycache__/
 
 # Generated screenshots
 screenshots/
+
+# Example outputs
+example-*.png
+example-*.ts
