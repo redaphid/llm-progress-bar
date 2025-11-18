@@ -1,63 +1,88 @@
 #!/usr/bin/env npx -y tsx
 
+import { parseArgs } from "node:util"
 import { generateProgressBar } from "./index.js"
 
 /**
- * Animate emoji frames in a looping CLI progress bar
+ * Generate Igor's mad-science emoji progress bar
  */
-async function animate(frames: string[], frameDelay: number = 250) {
-  let frameIndex = 0
-
-  // Clear screen and hide cursor
-  process.stdout.write("\x1b[2J\x1b[?25l")
-
-  const animationInterval = setInterval(() => {
-    // Move cursor to top-left
-    process.stdout.write("\x1b[H")
-
-    // Draw frame - just the emoji line
-    const frame = frames[frameIndex]
-    console.log(frame)
-
-    frameIndex = (frameIndex + 1) % frames.length
-  }, frameDelay)
+async function createProgressBar(
+  prompt: string,
+  length: number = 10,
+  model: string = "llama3.2:1b"
+): Promise<string> {
+  const raw = await generateProgressBar(prompt, model, length * 3)
+  return raw.replace(/\n/g, "").trim()
 }
 
-async function main() {
-  const message = process.argv[2] || "Processing your request"
-  const frameDelay = parseInt(process.argv[4]) || 250
-  const displayLength = 40
-
-  const emojiSequence = await generateProgressBar(message)
-  const chars = Array.from(emojiSequence.trim().replaceAll("Igor", "Henchman"))
+/**
+ * Animate the progress bar with scrolling window
+ */
+async function animateProgressBar(
+  prompt: string,
+  length: number = 10,
+  model: string = "llama3.2:1b",
+  frameDelay: number = 250
+) {
+  const emojiSequence = await createProgressBar(prompt, length, model)
+  const chars = Array.from(emojiSequence)
 
   const frames: string[] = []
 
-  // Build up from empty to full display length, like revealing a looped tape
-  // Start from a random position in the circle for variety
-  const startOffset = 0
-
-  for (let i = 0; i < displayLength; i++) {
+  // Build up from empty to full display length
+  for (let i = 0; i < length; i++) {
     const frame = []
-    // Reveal characters in order from the starting position, wrapping around
     for (let j = 0; j <= i; j++) {
-      const charIndex = (startOffset + j) % chars.length
+      const charIndex = j % chars.length
       frame.push(chars[charIndex])
     }
     frames.push(frame.join(""))
   }
 
-  // Continue with cycling animation - slide the window through the looped tape
+  // Continue with cycling animation - slide window through looped sequence
   for (let i = 0; i < chars.length; i++) {
     const frame = []
-    for (let j = 0; j < displayLength; j++) {
-      const charIndex = (startOffset + i + j) % chars.length
+    for (let j = 0; j < length; j++) {
+      const charIndex = (i + j) % chars.length
       frame.push(chars[charIndex])
     }
     frames.push(frame.join(""))
   }
 
-  await animate(frames, frameDelay)
+  // Animate
+  let frameIndex = 0
+  process.stdout.write("\x1b[2J\x1b[?25l") // Clear screen, hide cursor
+
+  const interval = setInterval(() => {
+    process.stdout.write("\x1b[H") // Move to top-left
+    console.log(frames[frameIndex])
+    frameIndex = (frameIndex + 1) % frames.length
+  }, frameDelay)
+
+  process.on("SIGINT", () => {
+    clearInterval(interval)
+    process.stdout.write("\x1b[?25h\x1b[2J\x1b[H") // Show cursor, clear
+    process.exit(0)
+  })
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    args: process.argv.slice(2),
+    options: {
+      model: { type: "string", default: "llama3.2:1b" },
+      length: { type: "string", default: "10" },
+      ms: { type: "string", default: "250" },
+    },
+    allowPositionals: true,
+  })
+
+  const prompt = positionals[0] || "Processing your request"
+  const model = values.model!
+  const length = parseInt(values.length!)
+  const frameDelay = parseInt(values.ms!)
+
+  await animateProgressBar(prompt, length, model, frameDelay)
 }
 
 main().catch(console.error)
