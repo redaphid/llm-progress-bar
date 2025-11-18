@@ -28,10 +28,28 @@ describe("animate", () => {
     assert.strictEqual(animate("123", 3), "123")
   })
 
-  it("should handle rotation greater than string length", () => {
+  it("should handle rotation greater than string length using modulo", () => {
     assert.strictEqual(animate("12345", 6), "23451") // 6 % 5 = 1
     assert.strictEqual(animate("12345", 7), "34512") // 7 % 5 = 2
     assert.strictEqual(animate("12345", 10), "12345") // 10 % 5 = 0
+    assert.strictEqual(animate("ABC", 10), "BCA") // 10 % 3 = 1
+    assert.strictEqual(animate("ABC", 100), "BCA") // 100 % 3 = 1
+    assert.strictEqual(animate("ABC", 1000), "BCA") // 1000 % 3 = 1
+  })
+
+  it("should handle any step value with modulo wrapping", () => {
+    const str = "ABCD"
+    // Step 0, 4, 8, 12 should all return "ABCD"
+    assert.strictEqual(animate(str, 0), "ABCD")
+    assert.strictEqual(animate(str, 4), "ABCD")
+    assert.strictEqual(animate(str, 8), "ABCD")
+    assert.strictEqual(animate(str, 12), "ABCD")
+
+    // Step 1, 5, 9, 13 should all return "BCDA"
+    assert.strictEqual(animate(str, 1), "BCDA")
+    assert.strictEqual(animate(str, 5), "BCDA")
+    assert.strictEqual(animate(str, 9), "BCDA")
+    assert.strictEqual(animate(str, 13), "BCDA")
   })
 
   it("should handle empty string", () => {
