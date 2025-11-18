@@ -1,3 +1,5 @@
+import { toGraphemeArray } from "./grapheme-utils.js"
+
 /**
  * Pure animation function - rotates a string by step positions
  * @param progressBar - The full progress bar string
@@ -12,7 +14,7 @@
 export function animate(progressBar: string, step: number): string {
   if (!progressBar || progressBar.length === 0) return ""
 
-  const chars = Array.from(progressBar)
+  const chars = toGraphemeArray(progressBar)
   const normalizedStep = step % chars.length
 
   return chars.slice(normalizedStep).concat(chars.slice(0, normalizedStep)).join("")

@@ -6,7 +6,8 @@
   "packageManager": "pnpm@10.0.0",
   "scripts": {
     "preinstall": "npx only-allow pnpm",
-    "render": "npx tsx src/render/cli.ts"
+    "render": "npx tsx src/render/cli.ts",
+    "progress": "npx tsx src/progress-bar/cli.ts"
   },
   "devDependencies": {
     "@hypnodroid/to-make-sense": "^1.0.3",

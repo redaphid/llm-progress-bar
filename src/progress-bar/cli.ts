@@ -2,6 +2,7 @@
 
 import { parseArgs } from "node:util"
 import { generateProgressBar } from "./index.js"
+import { toGraphemeArray } from "./grapheme-utils.js"
 
 /**
  * Generate Igor's mad-science emoji progress bar
@@ -25,7 +26,8 @@ async function animateProgressBar(
   frameDelay: number = 250
 ) {
   const emojiSequence = await createProgressBar(prompt, length, model)
-  const chars = Array.from(emojiSequence)
+  const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' })
+  const chars = Array.from(segmenter.segment(emojiSequence), s => s.segment)
 
   const frames: string[] = []
 
