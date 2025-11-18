@@ -30,21 +30,21 @@ async function animateProgressBar(
 
   // Animate by rotating the sequence and taking first N characters
   let step = 0
-  process.stdout.write("\x1b[2J\x1b[?25l") // Clear screen, hide cursor
+  process.stdout.write("\x1b[?25l") // Hide cursor
 
   const interval = setInterval(() => {
     const rotated = animate(emojiSequence, step)
     const frame = takeFirst(rotated, length)
 
-    process.stdout.write("\x1b[H\x1b[2K") // Move to top-left, clear line
-    console.log(frame)
+    // Use \r to return to start of line, \x1b[K to clear to end of line
+    process.stdout.write(`\r\x1b[K${frame}`)
 
     step++
   }, frameDelay)
 
   process.on("SIGINT", () => {
     clearInterval(interval)
-    process.stdout.write("\x1b[?25h\x1b[2J\x1b[H") // Show cursor, clear
+    process.stdout.write("\r\x1b[K\x1b[?25h") // Clear line, show cursor
     process.exit(0)
   })
 }
