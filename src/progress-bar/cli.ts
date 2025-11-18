@@ -81,7 +81,7 @@ Options:
   --model <name>      Ollama model to use (default: llama3.2:1b)
   --length <number>   Number of emojis to display at once (default: 10)
   --ms <number>       Frame delay in milliseconds (default: 250)
-  --help              Show this help message
+  -h, --help          Show this help message
 
 Examples:
   pnpm progress "Deploy to production"
@@ -97,7 +97,7 @@ async function main() {
       model: { type: "string", default: "llama3.2:1b" },
       length: { type: "string", default: "10" },
       ms: { type: "string", default: "250" },
-      help: { type: "boolean", default: false },
+      help: { type: "boolean", default: false, short: "h" },
     },
     allowPositionals: true,
   })
