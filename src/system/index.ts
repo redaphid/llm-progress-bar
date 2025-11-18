@@ -1,5 +1,5 @@
 #!/usr/bin/env npx -y tsx
-import { prompt, type SystemPromptParams } from './prompt.ts';
+import { prompt, type SystemPromptParams } from './prompt.js';
 
 /**
  * Generate comprehensive system prompt with context

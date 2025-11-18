@@ -1,5 +1,5 @@
 #!/usr/bin/env npx -y tsx
-import { prompt } from "./prompt.ts"
+import { prompt } from "./prompt.js"
 
 /**
  * Generate animated progress bar with mad-science emojis
@@ -24,7 +24,7 @@ export async function generateProgressBar(text: string, model = "llama3.2:1b", l
     }),
   })
 
-  const data = await response.json()
+  const data = await response.json() as { response: string }
   return data.response
 }
 

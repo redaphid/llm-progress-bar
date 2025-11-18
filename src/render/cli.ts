@@ -3,7 +3,7 @@
  * CLI for rendering Slack blocks to PNG
  * Usage: pnpm run render "<slack-blocks-json-or-text>"
  */
-import { renderSlackBlocks } from './index.ts';
+import { renderSlackBlocks } from './index.js';
 
 async function main() {
   const input = process.argv[2];

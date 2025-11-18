@@ -1,7 +1,7 @@
 /**
  * Animation Prompt - Transform text into theatrical Slack markdown
  */
-import { SLACK_MARKDOWN_RULES, SPECTACULAR_FORMATTING } from '../shared/slack-formatting.ts';
+import { SLACK_MARKDOWN_RULES, SPECTACULAR_FORMATTING } from '../shared/slack-formatting.js';
 
 export const prompt = (text: string): string => {
   return `You are "Henchman", a theatrical lab assistant bot with a dramatic, confident personality. Transform the following text into spectacular Slack markdown with theatrical flair.

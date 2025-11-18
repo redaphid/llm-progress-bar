@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "./dist",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": false
+  },
+  "include": ["src/index.ts", "src/progress-bar"],
+  "exclude": ["src/**/*.test.ts", "src/**/test-setup.ts", "src/progress-bar/emoji-length-demo.ts", "src/progress-bar/cli.ts"]
+}

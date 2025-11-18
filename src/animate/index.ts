@@ -1,5 +1,5 @@
 #!/usr/bin/env npx -y tsx
-import { prompt } from './prompt.ts';
+import { prompt } from './prompt.js';
 
 /**
  * Generate animated theatrical Slack markdown from plain text

@@ -1,5 +1,5 @@
 #!/usr/bin/env npx -y tsx
-import { prompt } from './prompt.ts';
+import { prompt } from './prompt.js';
 
 /**
  * Generate full Henchman personality system prompt
