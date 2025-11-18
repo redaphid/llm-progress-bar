@@ -68,6 +68,28 @@ async function animateProgressBar(
   })
 }
 
+function printHelp() {
+  console.log(`
+Igor's Mad-Science Emoji Progress Bar
+
+Usage: pnpm progress <prompt> [options]
+
+Arguments:
+  prompt              The task to generate an emoji progress bar for
+
+Options:
+  --model <name>      Ollama model to use (default: llama3.2:1b)
+  --length <number>   Number of emojis to display at once (default: 10)
+  --ms <number>       Frame delay in milliseconds (default: 250)
+  --help              Show this help message
+
+Examples:
+  pnpm progress "Deploy to production"
+  pnpm progress "Brewing a potion" --length 15 --ms 200
+  pnpm progress "Building a robot" --model llama3.2:3b
+`)
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
@@ -75,11 +97,17 @@ async function main() {
       model: { type: "string", default: "llama3.2:1b" },
       length: { type: "string", default: "10" },
       ms: { type: "string", default: "250" },
+      help: { type: "boolean", default: false },
     },
     allowPositionals: true,
   })
 
-  const prompt = positionals[0] || "Processing your request"
+  if (values.help || !positionals[0]) {
+    printHelp()
+    process.exit(values.help ? 0 : 1)
+  }
+
+  const prompt = positionals[0]
   const model = values.model!
   const length = parseInt(values.length!)
   const frameDelay = parseInt(values.ms!)
