@@ -9,23 +9,17 @@ import { prompt } from "./prompt.js"
  * @returns Single line emoji progress bar
  */
 export async function generateProgressBar(text: string, model = "llama3.2:1b", length = 40): Promise<string> {
-  const promptText = prompt(text, length)
-
-  const response = await fetch("http://localhost:11434/api/generate", {
+  const data = await fetch("http://localhost:11434/api/generate", {
     method: "POST",
     body: JSON.stringify({
       model,
-      prompt: promptText,
+      prompt: prompt(text, length),
       stream: false,
-      options: {
-        temperature: 0.1,
-        num_predict: length,
-      },
+      options: { temperature: 0.1, num_predict: length },
     }),
-  })
+  }).then(r => r.json()) as { response: string }
 
-  const data = await response.json() as { response: string }
-  return data.response
+  return data.response.replace(/["'"]/g, "")
 }
 
 async function main() {

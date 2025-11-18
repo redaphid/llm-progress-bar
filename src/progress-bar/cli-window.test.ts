@@ -1,11 +1,10 @@
-import { describe, it } from "node:test"
-import assert from "node:assert"
+import { describe, it, expect } from "vitest"
 import { toGraphemeArray } from "./grapheme-utils.js"
 
 describe("CLI sliding window behavior", () => {
   it("should create sliding window frames matching what CLI does", () => {
     // This mirrors the exact logic in cli.ts
-    const emojiSequence = '🔧⚙️"launching production"✨'
+    const emojiSequence = '🔧⚙️launching production✨'
     const displayLength = 10
     const chars = toGraphemeArray(emojiSequence)
 
@@ -35,13 +34,13 @@ describe("CLI sliding window behavior", () => {
 
     // None of the frames should contain reversed text
     for (const frame of frames) {
-      assert.ok(!frame.includes("gnihcnual"), `Frame should not contain reversed "launching": ${frame}`)
-      assert.ok(!frame.includes("noitcudorp"), `Frame should not contain reversed "production": ${frame}`)
+      expect(frame.includes("gnihcnual")).toBe(false)
+      expect(frame.includes("noitcudorp")).toBe(false)
     }
   })
 
   it("should test with the actual problematic sequence from user", () => {
-    const sequence = '📦📋🔧⚙️"running production"✨'
+    const sequence = '📦📋🔧⚙️running production✨'
     const displayLength = 10
     const chars = toGraphemeArray(sequence)
 
@@ -68,8 +67,8 @@ describe("CLI sliding window behavior", () => {
 
     // Check that we never see reversed text
     for (const frame of frames) {
-      assert.ok(!frame.includes("gninnur"), `Should not see reversed "running": ${frame}`)
-      assert.ok(!frame.includes("itcudorp"), `Should not see reversed "production": ${frame}`)
+      expect(frame.includes("gninnur")).toBe(false)
+      expect(frame.includes("itcudorp")).toBe(false)
     }
   })
 })

@@ -3,38 +3,22 @@
 import { parseArgs } from "node:util"
 import { generateProgressBar } from "./index.js"
 import { animate } from "./animate.js"
-import { takeFirst } from "./display.js"
 
-/**
- * Generate Igor's mad-science emoji progress bar
- */
-async function createProgressBar(
-  prompt: string,
-  length: number = 10,
-  model: string = "llama3.2:1b"
-): Promise<string> {
-  const raw = await generateProgressBar(prompt, model, length * 3)
-  return raw.replace(/\n/g, "").trim()
-}
-
-/**
- * Animate the progress bar with scrolling window
- */
 async function animateProgressBar(
   prompt: string,
   length: number = 10,
   model: string = "llama3.2:1b",
   frameDelay: number = 250
 ) {
-  const emojiSequence = await createProgressBar(prompt, length, model)
+  const emojiSequence = await generateProgressBar(prompt, model, length * 3).then(s => s.replace(/\n/g, "").trim())
 
-  // Animate by rotating the sequence and taking first N characters
+  // Animate with fill-up and rotation
   let step = 0
   process.stdout.write("\x1b[?25l") // Hide cursor
 
   const interval = setInterval(() => {
-    const rotated = animate(emojiSequence, step)
-    const frame = takeFirst(rotated, length)
+    // animate() now handles both fill-up and rotation phases
+    const frame = animate(emojiSequence, step, length)
 
     // Use \r to return to start of line, \x1b[K to clear to end of line
     process.stdout.write(`\r\x1b[K${frame}`)

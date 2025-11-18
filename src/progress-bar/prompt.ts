@@ -17,7 +17,7 @@ Example 2 (for "Building a robot"):
 🔧🔩⚙️🔌⚡💡🤖🧠✨🌟🎆🎇
 
 Example 3 (for "Deploying to production"):
-📦📋🔧⚙️"running tests"✅✅🚀⚡🌐✨🎉🌈
+📦📋🔧⚙️running tests✅✅🚀⚡🌐✨🎉🌈
 
 The story flows left-to-right with emojis!
 
