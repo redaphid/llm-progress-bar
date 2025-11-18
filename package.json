@@ -9,12 +9,14 @@
     "render": "npx tsx src/render/cli.ts"
   },
   "devDependencies": {
+    "@hypnodroid/to-make-sense": "^1.0.3",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.4",
     "@types/react-dom": "^19.2.3",
     "playwright": "^1.56.1",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^4.0.10"
   },
   "dependencies": {
     "react": "^19.2.0",
